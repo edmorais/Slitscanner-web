@@ -1,4 +1,6 @@
-# Slitscanner 2.0 - web edition
+# Slitscanner
+
+**A slit-scan camera that runs in your web browser.**
 
 An ordinary camera records the whole picture at once. A slit-scan camera
 records only a thin line of the picture, the **slit**, again and again. It
@@ -14,17 +16,12 @@ picture at any moment as a full-size PNG image.
 Everything happens inside your browser. Your camera picture and your video
 files are never uploaded anywhere.
 
-See it in action at <https://edmorais.github.io/Slitscanner-web/>
-
-Remade using Claude Opus 5.5 from the original Slitscanner written in Processing (2013–2021):
-<https://github.com/edmorais/Slitscanner>
-
-
 ---
 
 ## Contents
 
 - [Getting started](#getting-started)
+- [Installing it as an app](#installing-it-as-an-app)
 - [The screen at a glance](#the-screen-at-a-glance)
 - [Choosing a source](#choosing-a-source)
 - [Placing the slit](#placing-the-slit)
@@ -42,14 +39,17 @@ Remade using Claude Opus 5.5 from the original Slitscanner written in Processing
 
 ## Getting started
 
-There are two ways to open Slitscanner:
+There are three ways to open Slitscanner:
 
+- **The website.** Open Slitscanner's web address in any modern browser.
+  Every feature works, including the camera. From there you can also
+  [install it as an app](#installing-it-as-an-app).
 - **The file.** Double-click `Slitscanner.html`. It opens in your browser,
   and every feature works, **including the camera**.
-- **The web link.** Open the shared link in any modern browser. Video files,
-  the test signal and saving all work. The camera does **not** work here,
+- **The Claude link.** Open the link shared from Claude. Video files, the
+  test signal and saving all work. The camera does **not** work here,
   because the page that hosts the link doesn't allow web pages to use a
-  camera. To use your webcam, open the file instead.
+  camera. To use your webcam, use the website or the file instead.
 
 When Slitscanner opens, it fast-forwards the test signal for a few seconds.
 This fills the screen with a finished slit-scan picture, so you can see the
@@ -57,6 +57,53 @@ idea straight away. Then it carries on scanning live.
 
 **New to slit-scan?** Press the **?** key on the deck (or `F1`). A short
 guided tour points at each part of the screen and explains it.
+
+---
+
+## Installing it as an app
+
+On the website, you can install Slitscanner as an app on your computer,
+tablet or phone. The installed app:
+
+- has its own window and its own icon, like any other app, without the
+  browser's address bar and tabs;
+- **works offline**, once installed: the camera, video files, the test
+  signal and saving all work without an internet connection;
+- **opens video files** from your computer, when installed from Chrome or
+  Edge. On Windows, macOS and Linux, right-click a video file and choose
+  *Open with* › *Slitscanner*. If Slitscanner is already open, the file opens
+  in that window;
+- has a shortcut, **Scan the camera**, that opens it straight on your
+  webcam. On Windows, right-click the app's icon; on Android, press and hold
+  it.
+
+**To install it:**
+
+- **Chrome or Edge, version 158 or later:** press the **INSTALL** key on the
+  deck, in the DISPLAY group, and confirm in the box the browser shows.
+- **Other versions of Chrome and Edge, and other browsers based on them:**
+  press **INSTALL** if the deck shows it. If it doesn't, use the install
+  icon in the address bar, or the browser menu (*Install Slitscanner*, or
+  *Apps* › *Install this site as an app*).
+- **Safari on a Mac:** *File* › *Add to Dock*.
+- **Safari on an iPhone or iPad:** the share button, then *Add to Home
+  Screen*.
+- **Firefox on Android:** the menu has an option to add the site to your
+  Home screen.
+- **Firefox on a computer:** if it doesn't offer to install the site, use
+  Slitscanner in a tab, or install it from another browser.
+
+The INSTALL key only appears when the browser can install the app from that
+key. It doesn't appear in the installed app, in the file version, or in the
+Claude link.
+
+**Updates.** The app checks for a new version whenever you open it while
+online. The new version downloads in the background. The open window tells
+you when it arrives, and the next time you open Slitscanner, you have it.
+
+**To remove the app**, use the menu in its window (*Uninstall Slitscanner*),
+or remove it as you would any other app on your device. Your settings and
+snapshot count stay in the browser.
 
 ---
 
@@ -385,8 +432,8 @@ On a computer:
 **I pressed CAMERA and nothing happened, or I got a message.**
 Read the message on the monitor. The most common reasons:
 
-- *This view can't open a camera*: you are using the web link. Open the
-  `Slitscanner.html` file instead.
+- *This view can't open a camera*: you are using the Claude link. Use the
+  website or the `Slitscanner.html` file instead.
 - *Camera blocked*: you said no when the browser asked, or the browser blocks
   cameras for this page. Allow the camera in the browser's site settings and
   press CAMERA again.
@@ -408,8 +455,8 @@ Nothing is moving through the slit. Move the slit to where something moves,
 or move something through it.
 
 **Where did my picture go?**
-In the file version, look in your browser's downloads folder for
-`slitscan_` followed by a number.
+On the website, in the installed app and in the file version, look in your
+browser's downloads folder for `slitscan_` followed by a number.
 
 **Will it remember my settings?**
 Yes. Slitscanner remembers the mode, direction, slit, width, position, speed,
@@ -418,15 +465,22 @@ browser on this device. It doesn't remember your video file. A private or
 incognito window forgets everything when you close it.
 
 **The letters look different when I'm offline.**
-Slitscanner loads its typefaces from the internet. Without a connection it
-uses similar fonts that are already on your device. Everything else works the
-same.
+The file version and the Claude link load their typefaces from the internet.
+Without a connection they use similar fonts that are already on your device.
+Everything else works the same. The website and the installed app carry
+their own typefaces, so they always look right.
+
+**I don't see the INSTALL key.**
+Your browser can't install apps from a key on the page, or Slitscanner is
+already running as an app. Look for the install icon in the browser's address
+bar or for *Install* in its menu, as described in
+[Installing it as an app](#installing-it-as-an-app).
 
 **Can I use it on a phone or tablet?**
-Yes, with video files and the test signal. Every control is sized for
-fingers, and the layout changes to fit the screen. The camera works only in
-the file version, and phone browsers are less likely to open a camera from a
-file.
+Yes. Every control is sized for fingers, and the layout changes to fit the
+screen. For the camera, use the website or install the app: phone browsers
+are less likely to open a camera from a file, and the Claude link can't open
+one at all.
 
 ---
 

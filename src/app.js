@@ -1154,7 +1154,7 @@ const TOUR = [
   { sel: '[data-help=snap]', topic: 'Snapshot', title: 'Save the picture',
     body: '<p>The green <strong>SNAP</strong> key <kbd>S</kbd> saves the picture as a PNG at its full size. Files are numbered from <strong>slitscan_0001.png</strong>, and the count carries on the next time you open the page.</p>' },
   { sel: '[data-help=display]', topic: 'Display', title: 'Showing it',
-    body: '<p><strong>VIEWFINDER</strong> <kbd>V</kbd> and <strong>OSD</strong> <kbd>O</kbd> show or hide the inset and the on-screen text. <strong>FULL</strong> <kbd>F</kbd> fills the screen with the monitor. <strong>CLEAN</strong> <kbd>H</kbd> shows the picture alone, for projecting; <kbd>ESC</kbd> or a tap brings the deck back.</p>' }
+    body: '<p><strong>VIEWFINDER</strong> <kbd>V</kbd> and <strong>OSD</strong> <kbd>O</kbd> show or hide the inset and the on-screen text. <strong>FULL</strong> <kbd>F</kbd> fills the screen with the monitor. <strong>CLEAN</strong> <kbd>H</kbd> shows the picture alone, for projecting; <kbd>ESC</kbd> or a tap brings the deck back.</p><p>Where the browser can install web apps, <strong>INSTALL</strong> makes Slitscanner an app of its own that works offline.</p>' }
 ];
 const help = { open: false, i: 0 };
 const helpEl = $('#help');
@@ -1284,6 +1284,106 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+/* ---------------------------------------------------------------------
+   INSTALLABLE APP — only in the PWA build, the one page that links a
+   manifest. The artifact and the standalone file carry this code inert.
+   --------------------------------------------------------------------- */
+const PWA = !!document.querySelector('link[rel="manifest"]');
+const TOP = (() => { try { return window.top === window.self; } catch (e) { return false; } })();
+const HAS_INSTALL = typeof Navigator !== 'undefined' && typeof Navigator.prototype.install === 'function';
+const appMode = () => ['standalone', 'minimal-ui', 'window-controls-overlay', 'fullscreen']
+  .some(m => window.matchMedia && matchMedia('(display-mode: ' + m + ')').matches) || navigator.standalone === true;
+let bip = null;              // a held beforeinstallprompt, for browsers without navigator.install()
+let installing = false;
+const installKey = $('#k-install'), installCtl = $('#ctl-install');
+
+function canOfferInstall() {
+  if (!PWA || !TOP || !window.isSecureContext || appMode()) return false;
+  return HAS_INSTALL || !!bip;
+}
+function syncInstall() {
+  const show = canOfferInstall();
+  if (installCtl.hidden === show) {
+    installCtl.hidden = !show;
+    // six DISPLAY keys sit in two rows of three on a phone
+    installCtl.parentElement.style.setProperty('--n', show ? '3' : '5');
+    installCtl.parentElement.classList.toggle('six', show);
+    queueRelayout();
+  }
+  installKey.setAttribute('aria-disabled', installing ? 'true' : 'false');
+}
+function installDone(outcome) {
+  installing = false;
+  if (outcome === 'installed') message('INSTALLED', 'Slitscanner is now an app on this device. Open it from your apps, or from the browser\'s app menu.', 6000);
+  else if (outcome === 'dismissed') message('', 'Not installed', 2500, true);
+  syncInstall();
+}
+function installFailed(err) {
+  const n = err && err.name;
+  if (n === 'AbortError') message('NOT INSTALLED', 'The app wasn\'t installed. You can install it later from here or from the browser\'s menu.', 5000);
+  else if (n === 'NotAllowedError') message('NOT INSTALLED', 'Press INSTALL again to install the app.', 4000);
+  else if (n === 'DataError') message('CAN\'T INSTALL', 'This copy of Slitscanner is missing part of its app description.', 6000);
+  else message('CAN\'T INSTALL', 'This browser couldn\'t install the app' + (err && err.message ? ': ' + err.message : '.'), 6000);
+  installing = false;
+  syncInstall();
+}
+/* runs inside the key's click handler: navigator.install() needs the click's
+   user activation, so it is called before anything is awaited */
+A.install = function () {
+  if (installing || !canOfferInstall()) return;
+  if (HAS_INSTALL) {
+    let p;
+    try { p = navigator.install(); } catch (e) { installFailed(e); return; }
+    installing = true; syncInstall();
+    message('', 'Waiting for the browser to install Slitscanner', 0, true);
+    Promise.resolve(p).then(() => installDone('installed'), installFailed);
+    return;
+  }
+  const ev = bip; bip = null;     // a beforeinstallprompt can be used once
+  installing = true; syncInstall();
+  try { ev.prompt(); } catch (e) { installFailed(e); return; }
+  Promise.resolve(ev.userChoice).then(c => installDone(c && c.outcome === 'accepted' ? 'installed' : 'dismissed'), installFailed);
+};
+installKey.addEventListener('click', (e) => { A.install(); if (e.detail > 0) installKey.blur(); });
+
+if (PWA) {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    // navigator.install() is preferred where it exists; elsewhere keep the
+    // event for the INSTALL key instead of the browser's own banner
+    if (HAS_INSTALL) return;
+    e.preventDefault();
+    bip = e;
+    syncInstall();
+  });
+  window.addEventListener('appinstalled', () => { bip = null; installing = false; syncInstall(); });
+  ['standalone', 'minimal-ui', 'window-controls-overlay', 'fullscreen'].forEach(m => {
+    const q = window.matchMedia && matchMedia('(display-mode: ' + m + ')');
+    if (q && q.addEventListener) q.addEventListener('change', syncInstall);
+  });
+
+  /* offline: the service worker keeps a copy of the app */
+  if ('serviceWorker' in navigator && window.isSecureContext && TOP) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) message('', 'Slitscanner was updated: reload to use the new version', 8000, true);
+    });
+  }
+
+  /* files opened with the installed app ("Open with Slitscanner") */
+  if ('launchQueue' in window && window.launchQueue && window.launchQueue.setConsumer) {
+    window.launchQueue.setConsumer(async (params) => {
+      const h = params && params.files && params.files[0];
+      if (!h) return;
+      try { loadFile(await h.getFile()); }
+      catch (e) { message('CAN\'T OPEN FILE', 'The file couldn\'t be read.', 6000); }
+    });
+  }
+}
+
+/* the app's shortcut "Scan the camera" opens ?source=camera */
+const startSource = (() => { try { return new URLSearchParams(location.search).get('source'); } catch (e) { return null; } })();
+
 /* test hooks: the headless suite reaches the engine through these */
 window.__slit = {
   st, A, step, clearPicture, allocOutput, relayout, renderPanel, sync, setSource, loadFile,
@@ -1292,13 +1392,16 @@ window.__slit = {
   get layout() { return layoutMode; }, get fileReady() { return fileReady; },
   inject(canvas) { feedPaused = true; grabSource(canvas, canvas.width, canvas.height); },
   resume() { feedPaused = false; },
-  status: () => statusLine(), slitBand
+  status: () => statusLine(), slitBand,
+  pwa: { get on() { return PWA; }, get offered() { return canOfferInstall(); }, get installing() { return installing; }, syncInstall }
 };
 
 allocOutput();
 // a first visit opens on a full picture of the test signal, not a black screen
 preroll = Math.ceil(W / Math.min(WIDTHS[st.widthIdx], W)) * st.stepping;
 sync();
+syncInstall();
+if (startSource === 'camera') { preroll = 0; startCamera(); }
 relayout();
 requestAnimationFrame(relayout);
 requestAnimationFrame(frame);

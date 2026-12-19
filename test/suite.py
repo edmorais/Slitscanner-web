@@ -6,7 +6,13 @@ import sys, pathlib, json, random, struct, zlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+import os
 URL = (ROOT / "dist" / "Slitscanner-standalone.html").as_uri()
+if os.environ.get("SLIT_TARGET") == "pwa":
+    # the installable build, served as on a site (see serve.py)
+    sys.path.insert(0, str(ROOT / "test"))
+    from serve import serve
+    URL, _stop_server = serve()
 MEDIA = ROOT / "test" / "media"
 only = sys.argv[1:]
 FONT_CSS = (ROOT / "test" / "fonts.css").read_text()
